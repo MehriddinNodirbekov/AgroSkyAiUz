@@ -1,0 +1,12 @@
+# Server: docker compose up -d --build   ->  http://SERVER_IP:8501
+# Parol qo'yish: APP_PASSWORD=sizning_parolingiz docker compose up -d
+services:
+  agrosky-ai:
+    build: .
+    container_name: agrosky-ai
+    ports: ["8501:8501"]
+    environment:
+      - APP_PASSWORD=${APP_PASSWORD:-}
+    volumes:
+      - ./server_data:/data
+    restart: unless-stopped

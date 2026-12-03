@@ -1,0 +1,56 @@
+name: build-exe
+# Windows uchun AgroSky.exe (papka) + AgroSky-AI-Setup.exe (o'rnatuvchi) ni GitHub'ning Windows serverida quradi.
+# Ishga tushirish: GitHub > Actions > build-exe > Run workflow. Natija: sahifa pastidagi "Artifacts".
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - name: Install
+        run: pip install -r requirements.txt pyinstaller
+      - name: Tests
+        run: |
+          python tests/test_i18n.py
+          python tests/test_ai_agent.py
+          python tests/test_problems.py
+      - name: Build AgroSky.exe
+        shell: cmd
+        run: >
+          python -m PyInstaller --noconfirm --clean --name AgroSky --onedir --console --icon assets\agrosky.ico
+          --paths . --collect-all streamlit --copy-metadata streamlit
+          --hidden-import cv2 --hidden-import pandas --hidden-import numpy --hidden-import PIL
+          --collect-submodules src
+          --add-data "app.py;." --add-data "src;src" --add-data ".streamlit;.streamlit" --add-data "assets;assets"
+          launcher.py
+      - name: Smoke-test the exe (server must answer)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\AgroSky\AgroSky.exe" -PassThru
+          $ok = $false
+          foreach ($i in 1..40) {
+            Start-Sleep -Seconds 3
+            try { if ((Invoke-WebRequest -UseBasicParsing http://localhost:8501/_stcore/health -TimeoutSec 3).StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "AgroSky.exe 2 daqiqada javob bermadi" }
+      - name: Zip portable folder
+        shell: pwsh
+        run: Compress-Archive -Path dist\AgroSky -DestinationPath AgroSky-win64.zip
+      - name: Build Setup.exe (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgroSky-windows
+          path: |
+            AgroSky-win64.zip
+            Output/AgroSky-AI-Setup.exe

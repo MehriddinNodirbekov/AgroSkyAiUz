@@ -1,0 +1,22 @@
+# Tashqi "uyg'otish": har 10 daqiqada serverga so'rov yuboradi.
+# Sozlash: GitHub repo > Settings > Secrets and variables > Actions > Variables > New variable
+#   Name: APP_URL     Value: https://sizning-ilova.onrender.com
+name: keepalive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.APP_URL != '' }}
+    steps:
+      - name: Ping
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -m 60 -w "%{http_code}" "${{ vars.APP_URL }}/_stcore/health" || true)
+            echo "try $i -> $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 0

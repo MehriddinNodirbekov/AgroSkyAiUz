@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>
+<linearGradient id="hill" x1="0" y1="300" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+<clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#r)"><rect width="512" height="512" fill="url(#sky)"/><path d="M0,360 Q180,300 330,340 Q430,366 512,330 L512,512 L0,512 Z" fill="url(#hill)"/></g>
+<line x1="256" y1="404" x2="256" y2="238" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M256,320 Q196,318 158,246 Q236,236 256,320 Z" fill="#fff"/><path d="M256,290 Q318,288 358,208 Q276,200 256,290 Z" fill="#fff"/>
+<path d="M110,190 Q256,60 412,128" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="10" stroke-linecap="round"/>
+<circle cx="412" cy="128" r="18" fill="#fff"/>
+</svg>

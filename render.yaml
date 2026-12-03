@@ -1,0 +1,17 @@
+# Render Blueprint: GitHub repo ni ulang -> New > Blueprint -> shu fayl avtomatik o'qiladi
+services:
+  - type: web
+    name: agrosky-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false          # qiymatni Render panelida kiritasiz
+      - key: ALLOWED_USERS
+        sync: false          # ixtiyoriy: "123456,789012"
+      - key: APP_PASSWORD
+        sync: false          # ixtiyoriy: veb-ilova paroli
+      - key: KEEPALIVE_SECONDS
+        value: "600"
